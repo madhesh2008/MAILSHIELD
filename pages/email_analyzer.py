@@ -1,0 +1,95 @@
+"""MAILSHIELD Email Analyzer page."""
+
+import streamlit as st
+from src.services.email_analyzer import (
+    EmailAnalysisError,
+    analyze_email,
+    parse_uploaded_email_bytes,
+)
+from src.services.history import HistoryService
+
+
+def render_email_analyzer() -> None:
+    """Render the email analysis interface."""
+    st.title("Email Analyzer")
+    st.caption("Inspect email text, headers, URLs, and heuristic indicators safely")
+
+    uploaded_file = st.file_uploader(
+        "Upload Email File (.txt or .eml, max 5 MB)",
+        type=["txt", "eml"],
+    )
+
+    default_subject = ""
+    default_sender = ""
+    default_body = ""
+    has_attachment = False
+
+    if uploaded_file is not None:
+        try:
+            parsed = parse_uploaded_email_bytes(uploaded_file.name, uploaded_file.getvalue())
+            default_subject = parsed["subject"]
+            default_sender = parsed["sender"]
+            default_body = parsed["email_text"]
+            has_attachment = parsed["has_attachment"]
+        except EmailAnalysisError as exc:
+            st.error(str(exc))
+
+    with st.form("email_analyzer_form"):
+        col1, col2 = st.columns(2)
+        with col1:
+            sender = st.text_input("Sender", value=default_sender, placeholder="sender@example.com")
+        with col2:
+            subject = st.text_input("Subject", value=default_subject, placeholder="Email subject")
+
+        email_body = st.text_area(
+            "Email Body (Plain text or HTML — never executed or rendered as raw HTML)",
+            value=default_body,
+            height=220,
+            placeholder="Paste email content here...",
+        )
+        submitted = st.form_submit_button("Analyze Email", type="primary")
+
+    if submitted:
+        try:
+            result = analyze_email(
+                email_text=email_body,
+                subject=subject,
+                sender=sender,
+                has_attachment=has_attachment,
+                history_service=HistoryService(),
+            )
+        except EmailAnalysisError as exc:
+            st.error(str(exc))
+            return
+
+        st.divider()
+        if result["analysis_status"] == "model_unavailable":
+            st.warning(result["message"])
+        else:
+            label = str(result["predicted_label"]).upper()
+            conf = result["confidence"]
+            conf_str = f"{conf:.1%}" if conf is not None else "N/A"
+            if label == "PHISHING":
+                st.error(f"Classification: **PHISHING** (Estimated score: {conf_str})")
+            else:
+                st.success(f"Classification: **LEGITIMATE** (Estimated score: {conf_str})")
+            st.caption(
+                f"Model: `{result['model_name']}` | Threshold: `{result['threshold']}` "
+                "(Estimated confidence is not a guarantee of safety.)"
+            )
+
+        c1, c2 = st.columns(2)
+        with c1:
+            st.subheader("Suspicious Language Indicators")
+            st.json(result["suspicious_indicators"])
+        with c2:
+            st.subheader("Static URL Indicators")
+            st.json(result["url_indicators"])
+
+        if result.get("extracted_urls"):
+            st.subheader("Extracted URLs (Passive Lexical View Only)")
+            for url in result["extracted_urls"]:
+                st.code(url, language=None)
+
+
+render_email_analyzer()
