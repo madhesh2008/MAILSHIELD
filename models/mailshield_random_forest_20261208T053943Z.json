@@ -1,0 +1,86 @@
+{
+  "model_id": "mailshield_random_forest_20261208T053943Z",
+  "artifact_file": "mailshield_random_forest_20261208T053943Z.joblib",
+  "model_type": "random_forest",
+  "trained_at_utc": "2026-12-08T05:39:43.899339+00:00",
+  "dataset_fingerprint": "8de01166ec4d2735",
+  "record_count": 17513,
+  "split_config": {
+    "train_size": 14010,
+    "test_size": 3503,
+    "train_distribution": {
+      "legitimate": 8781,
+      "phishing": 5229
+    },
+    "test_distribution": {
+      "legitimate": 2195,
+      "phishing": 1308
+    },
+    "exact_content_overlap": 0,
+    "random_state": 42
+  },
+  "feature_config": {
+    "max_tfidf_features": 10000,
+    "min_df": 2
+  },
+  "metrics": {
+    "accuracy": 0.9252069654581787,
+    "precision": 0.8431758530183727,
+    "recall": 0.9824159021406728,
+    "f1_score": 0.9074858757062146,
+    "macro_f1": 0.922358175035666,
+    "weighted_f1": 0.9261240127476909,
+    "false_negative_rate": 0.017584097859327217,
+    "confusion_matrix": {
+      "labels": [
+        "legitimate",
+        "phishing"
+      ],
+      "matrix": [
+        [
+          1956,
+          239
+        ],
+        [
+          23,
+          1285
+        ]
+      ],
+      "tn": 1956,
+      "fp": 239,
+      "fn": 23,
+      "tp": 1285
+    },
+    "roc_auc": 0.991861890730253,
+    "pr_auc": 0.9875313149476121,
+    "classification_report": {
+      "legitimate": {
+        "precision": 0.988377968671046,
+        "recall": 0.8911161731207289,
+        "f1-score": 0.9372304743651174,
+        "support": 2195.0
+      },
+      "phishing": {
+        "precision": 0.8431758530183727,
+        "recall": 0.9824159021406728,
+        "f1-score": 0.9074858757062146,
+        "support": 1308.0
+      },
+      "accuracy": 0.9252069654581787,
+      "macro avg": {
+        "precision": 0.9157769108447094,
+        "recall": 0.9367660376307008,
+        "f1-score": 0.922358175035666,
+        "support": 3503.0
+      },
+      "weighted avg": {
+        "precision": 0.9341603359922859,
+        "recall": 0.9252069654581787,
+        "f1-score": 0.9261240127476909,
+        "support": 3503.0
+      }
+    }
+  },
+  "random_state": 42,
+  "scikit_learn_version": "1.9.1"
+}

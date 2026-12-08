@@ -32,6 +32,8 @@ models/*.joblib
 models/*.pkl
 models/*.json
 !models/README.md
+!models/mailshield_random_forest_20261208T053943Z.joblib
+!models/mailshield_random_forest_20261208T053943Z.json
 
 # Logs & local history
 *.log
