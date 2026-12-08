@@ -7,10 +7,14 @@ from src.services.email_analyzer import (
     parse_uploaded_email_bytes,
 )
 from src.services.history import HistoryService
+from src.ui.components import (
+    map_analysis_to_gauge_state,
+    render_threat_tachometer_svg,
+)
 
 
 def render_email_analyzer() -> None:
-    """Render the email analysis interface."""
+    """Render the instrument-cluster email analysis interface."""
     st.title("Email Analyzer")
     st.caption("Inspect email text, headers, URLs, and heuristic indicators safely")
 
@@ -63,20 +67,44 @@ def render_email_analyzer() -> None:
             return
 
         st.divider()
-        if result["analysis_status"] == "model_unavailable":
-            st.warning(result["message"])
-        else:
-            label = str(result["predicted_label"]).upper()
-            conf = result["confidence"]
-            conf_str = f"{conf:.1%}" if conf is not None else "N/A"
-            if label == "PHISHING":
-                st.error(f"Classification: **PHISHING** (Estimated score: {conf_str})")
-            else:
-                st.success(f"Classification: **LEGITIMATE** (Estimated score: {conf_str})")
-            st.caption(
-                f"Model: `{result['model_name']}` | Threshold: `{result['threshold']}` "
-                "(Estimated confidence is not a guarantee of safety.)"
+        st.caption(
+            "1. EMAIL INGESTION  ->  2. TEXT NORMALIZATION  ->  3. FEATURE EXTRACTION  ->  "
+            "4. MODEL CLASSIFICATION  ->  5. THREAT REPORT"
+        )
+
+        gauge_state = map_analysis_to_gauge_state(result)
+        conf = result.get("confidence")
+        conf_str = f"{conf:.1%}" if conf is not None else "N/A"
+        subtitle = (
+            f"ML: {str(result.get('predicted_label', 'N/A')).upper()} | Score: {conf_str}"
+            if result["analysis_status"] == "success"
+            else "MODEL UNAVAILABLE"
+        )
+
+        g_col, r_col = st.columns([1, 1.4])
+        with g_col:
+            st.markdown(
+                render_threat_tachometer_svg(gauge_state, subtitle=subtitle),
+                unsafe_allow_html=True,
             )
+        with r_col:
+            if result["analysis_status"] == "model_unavailable":
+                st.warning(result["message"])
+            else:
+                label = str(result["predicted_label"]).upper()
+                if label == "PHISHING":
+                    st.error(f"ML Classification: **PHISHING** (Estimated score: {conf_str})")
+                elif gauge_state["state"] == "CAUTION":
+                    st.warning(
+                        f"ML Classification: **LEGITIMATE** (Estimated score: {conf_str}) "
+                        "— Heuristic indicators detected; review findings below."
+                    )
+                else:
+                    st.success(f"ML Classification: **LEGITIMATE** (Estimated score: {conf_str})")
+                st.caption(
+                    f"Model: `{result['model_name']}` | Threshold: `{result['threshold']}` "
+                    "(Uncalibrated model score — not a guarantee of safety.)"
+                )
 
         c1, c2 = st.columns(2)
         with c1:

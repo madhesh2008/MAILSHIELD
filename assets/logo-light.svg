@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40" fill="none">
+  <rect x="2" y="4" width="32" height="32" rx="6" fill="#111713" stroke="#111713" stroke-width="2"/>
+  <path d="M8 13L18 21L28 13" stroke="#C7F36B" stroke-width="2" stroke-linecap="square"/>
+  <path d="M8 27H28" stroke="#849084" stroke-width="1.75" stroke-linecap="square"/>
+  <text x="44" y="26" fill="#111713" font-family="Space Grotesk, Inter, sans-serif" font-size="18" font-weight="700" letter-spacing="0.1em">MAILSHIELD</text>
+</svg>
