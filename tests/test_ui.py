@@ -18,7 +18,7 @@ def test_model_performance_empty_state() -> None:
     at = AppTest.from_file(str(ROOT_DIR / "pages" / "model_performance.py"))
     at.run(timeout=15)
     assert not at.exception
-    assert len(at.metric) >= 4 or len(at.warning) >= 1
+    assert len(at.markdown) >= 8 or len(at.warning) >= 1
 
 
 def test_dataset_insights_empty_state() -> None:

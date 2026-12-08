@@ -1,6 +1,7 @@
 """MAILSHIELD Email Analyzer page."""
 
 import streamlit as st
+import streamlit.components.v1 as components
 from src.services.email_analyzer import (
     EmailAnalysisError,
     analyze_email,
@@ -83,9 +84,9 @@ def render_email_analyzer() -> None:
 
         g_col, r_col = st.columns([1, 1.4])
         with g_col:
-            st.markdown(
+            components.html(
                 render_threat_tachometer_svg(gauge_state, subtitle=subtitle),
-                unsafe_allow_html=True,
+                height=205,
             )
         with r_col:
             if result["analysis_status"] == "model_unavailable":

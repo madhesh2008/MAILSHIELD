@@ -1,13 +1,21 @@
-"""MAILSHIELD Analysis History page."""
+"""MAILSHIELD Analysis History — Investigation Ledger."""
 
 import streamlit as st
 from src.services.history import HistoryService
+from src.ui.components import render_page_header
 
 
 def render_analysis_history() -> None:
-    """Display, filter, and manage local analysis history."""
-    st.title("Analysis History")
-    st.caption("Local privacy-preserving log of analyzed emails (no full email bodies stored)")
+    """Display, filter, and manage local privacy-preserving analysis history."""
+    st.markdown(
+        render_page_header(
+            "Analysis History",
+            "Local privacy-preserving investigation ledger (no full email bodies stored)",
+            badge_text="LOCAL LEDGER",
+            badge_color="#2563EB",
+        ),
+        unsafe_allow_html=True,
+    )
 
     service = HistoryService()
 

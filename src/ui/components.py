@@ -74,3 +74,51 @@ def render_threat_tachometer_svg(
       </svg>
     </div>
     """
+
+
+def render_page_header(title: str, subtitle: str, badge_text: str = "", badge_color: str = "#06B6D4") -> str:
+    """Render a cohesive instrument-cluster page header."""
+    safe_title = html.escape(title)
+    safe_sub = html.escape(subtitle)
+    badge_html = ""
+    if badge_text:
+        safe_badge = html.escape(badge_text)
+        badge_html = (
+            f'<span style="font-family:\'JetBrains Mono\',monospace;font-size:0.75rem;'
+            f'padding:0.22rem 0.6rem;border-radius:4px;border:1px solid {badge_color};'
+            f'color:{badge_color};letter-spacing:0.06em;">{safe_badge}</span>'
+        )
+    return f"""
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;
+                border-bottom:1px solid #1E293B;padding-bottom:0.85rem;margin-bottom:1.25rem;">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.75rem;font-weight:700;
+                    color:#F8FAFC;line-height:1.2;">{safe_title}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:0.9rem;color:#94A3B8;
+                    margin-top:0.25rem;">{safe_sub}</div>
+      </div>
+      <div>{badge_html}</div>
+    </div>
+    """
+
+
+def render_instrument_tile(label: str, value: str, accent: str = "#38BDF8", note: str = "") -> str:
+    """Render a custom instrument-cluster metric tile."""
+    safe_label = html.escape(label)
+    safe_value = html.escape(value)
+    safe_note = html.escape(note)
+    note_html = (
+        f'<div style="font-family:\'Inter\',sans-serif;font-size:0.75rem;color:#64748B;margin-top:0.25rem;">{safe_note}</div>'
+        if safe_note
+        else ""
+    )
+    return f"""
+    <div style="background:#111827;border:1px solid #1E293B;border-top:2px solid {accent};
+                border-radius:8px;padding:0.9rem 1rem;margin-bottom:0.75rem;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#94A3B8;
+                  text-transform:uppercase;letter-spacing:0.07em;">{safe_label}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.45rem;font-weight:600;
+                  color:#F8FAFC;margin-top:0.25rem;">{safe_value}</div>
+      {note_html}
+    </div>
+    """

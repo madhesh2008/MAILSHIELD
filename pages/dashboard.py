@@ -1,16 +1,14 @@
-"""MAILSHIELD Dashboard page."""
+"""MAILSHIELD Dashboard — Security Command Center."""
 
 import streamlit as st
 from config import MODELS_DIR, RAW_DATA_DIR
 from src.services.email_analyzer import find_latest_trusted_model
 from src.services.history import HistoryService
+from src.ui.components import render_instrument_tile, render_page_header
 
 
 def render_dashboard() -> None:
-    """Render the security intelligence dashboard."""
-    st.title("Security Intelligence Dashboard")
-    st.caption("System readiness, model status, and recent analysis activity")
-
+    """Render the security command center dashboard."""
     model_path, model_meta = find_latest_trusted_model(MODELS_DIR)
     raw_csvs = list(RAW_DATA_DIR.glob("*.csv")) if RAW_DATA_DIR.exists() else []
     history_records = HistoryService().get_records()
@@ -19,28 +17,61 @@ def render_dashboard() -> None:
     phishing_count = sum(1 for r in history_records if r.get("predicted_label") == "phishing")
     legit_count = sum(1 for r in history_records if r.get("predicted_label") == "legitimate")
 
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.metric("Model Status", "READY" if model_path else "MODEL NOT TRAINED")
-    with col2:
-        st.metric("Dataset Readiness", f"{len(raw_csvs)} CSV(s)" if raw_csvs else "NO DATASET")
-    with col3:
-        st.metric("Analyzed Emails", total_analyzed)
-    with col4:
-        st.metric("Phishing / Legitimate", f"{phishing_count} / {legit_count}")
+    badge = "SYSTEM READY" if model_path else "MODEL NOT TRAINED"
+    badge_color = "#06B6D4" if model_path else "#F59E0B"
+    st.markdown(
+        render_page_header(
+            "Security Command Center",
+            "System readiness, verified model status, and local analysis ledger",
+            badge_text=badge,
+            badge_color=badge_color,
+        ),
+        unsafe_allow_html=True,
+    )
 
-    st.divider()
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        st.markdown(
+            render_instrument_tile(
+                "Model Status",
+                "READY" if model_path else "NOT TRAINED",
+                accent="#06B6D4" if model_path else "#F59E0B",
+                note=str(model_meta.get("model_type", "")) if model_meta else "No artifact in models/",
+            ),
+            unsafe_allow_html=True,
+        )
+    with c2:
+        st.markdown(
+            render_instrument_tile(
+                "Dataset Readiness",
+                f"{len(raw_csvs)} CSV(s)" if raw_csvs else "NO DATASET",
+                accent="#2563EB" if raw_csvs else "#F59E0B",
+                note="data/raw/",
+            ),
+            unsafe_allow_html=True,
+        )
+    with c3:
+        st.markdown(
+            render_instrument_tile("Analyzed Emails", str(total_analyzed), accent="#38BDF8"),
+            unsafe_allow_html=True,
+        )
+    with c4:
+        st.markdown(
+            render_instrument_tile(
+                "Phishing / Legitimate",
+                f"{phishing_count} / {legit_count}",
+                accent="#EF4444" if phishing_count > 0 else "#06B6D4",
+            ),
+            unsafe_allow_html=True,
+        )
 
     if model_path is None:
         st.warning(
             "**MODEL NOT TRAINED** — No verified model artifact is present in `models/`. "
-            "ML classification is currently inactive. To activate predictions:\n"
-            "1. Place a labeled phishing/legitimate CSV dataset in `data/raw/`.\n"
-            "2. Run the training pipeline (`src/models/trainer.py`) to generate a verified `.joblib` artifact."
+            "Place a labeled CSV in `data/raw/` and run `src/models/trainer.py`."
         )
     else:
-        model_type = model_meta.get("model_type", model_path.stem) if model_meta else model_path.stem
-        st.success(f"Active trusted model: **{model_type}** (`{model_path.name}`)")
+        st.info("Active trusted model ready. Select **Email Analyzer** in the sidebar to inspect an email.")
 
     st.subheader("Recent Analysis Activity")
     if not history_records:
